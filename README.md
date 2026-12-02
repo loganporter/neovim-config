@@ -78,3 +78,21 @@ return {
   disable_lazy_update_checker = true,
 }
 ```
+
+### LSP servers
+
+LSP servers are defined in `lua/plugins/lsp.lua`. Each server lists the executables it needs (e.g. `node`/`npm` for `ts_ls`, `python3` for `ruff`, `cargo` for `rust_analyzer`); if any are missing on the current machine the server is neither installed by Mason nor enabled. Run `:LspDeps` to see which servers were enabled or skipped and why.
+
+To add, override, or disable servers on one machine, add an `lsp` table to `lua/config/local.lua`:
+
+```lua
+return {
+  lsp = {
+    servers = {
+      gopls = { requires = { "go" } },                   -- add a server (installed via Mason)
+      clangd = { mason = false, requires = { "clangd" } }, -- use a server already on $PATH
+    },
+    disable = { "eslint" },                              -- turn off a default server
+  },
+}
+```
