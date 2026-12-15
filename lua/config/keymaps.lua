@@ -242,6 +242,9 @@ end, { desc = "Open GitGraph" })
 keymap.set("n", "<leader>gb", function()
   require("utils.git_helpers").open_gitgraph({ all = false, max_count = 5000 })
 end, { desc = "Open GitGraph for current branch" })
+keymap.set("n", "<leader>gm", function()
+  require("utils.git_helpers").open_gitgraph_vs_main(5000)
+end, { desc = "Open GitGraph for current branch vs main" })
 
 -- Git helpers live in utils.git_helpers, lazy-required on first use.
 keymap.set("n", "<leader>gy", function()

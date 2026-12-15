@@ -29,4 +29,46 @@ function M.open_gitgraph(args)
   vim.bo[buf].modified = false
 end
 
+local function git(args)
+  local r = vim.system(vim.list_extend({ "git" }, args), { cwd = vim.fn.getcwd(), text = true }):wait()
+  return r.code == 0 and vim.trim(r.stdout) or nil
+end
+
+-- Resolve the repo's main branch: origin/HEAD's target, else main, else master.
+-- Prefers the local branch, falling back to the remote-tracking ref.
+local function main_ref()
+  local candidates = {}
+  local origin_head = git({ "symbolic-ref", "--short", "refs/remotes/origin/HEAD" })
+  if origin_head then
+    table.insert(candidates, (origin_head:gsub("^origin/", "")))
+  end
+  vim.list_extend(candidates, { "main", "master" })
+  for _, name in ipairs(candidates) do
+    for _, ref in ipairs({ name, "origin/" .. name }) do
+      if git({ "rev-parse", "--verify", "--quiet", ref .. "^{commit}" }) then
+        return ref
+      end
+    end
+  end
+end
+
+-- GitGraph of just HEAD and the main branch. git log draws both histories, so
+-- the fork point shows up wherever the branch left main, old or recent.
+function M.open_gitgraph_vs_main(max_count)
+  if not git({ "rev-parse", "--git-dir" }) then
+    vim.notify("Not a git repository", vim.log.levels.WARN)
+    return
+  end
+  local main = main_ref()
+  if not main then
+    vim.notify("Could not find a main/master branch", vim.log.levels.WARN)
+    return
+  end
+  M.open_gitgraph({
+    all = false,
+    revision_range = "HEAD " .. vim.fn.shellescape(main),
+    max_count = max_count,
+  })
+end
+
 return M
