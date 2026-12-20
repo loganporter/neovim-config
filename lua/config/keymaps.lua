@@ -252,7 +252,16 @@ keymap.set("n", "<leader>gy", function()
 end, { desc = "Copy current git branch name" })
 
 -- Lazygit keymap
-keymap.set("n", "<leader>lg", "<cmd>LazyGit<CR>", { desc = "Open lazygit" })
+-- Only opens when the cwd is inside a git repo; otherwise just notify. The
+-- upward search matches both a `.git` dir and a `.git` file (worktrees).
+keymap.set("n", "<leader>lg", function()
+  local cwd = vim.fn.getcwd()
+  if #vim.fs.find(".git", { path = cwd, upward = true, limit = 1 }) == 0 then
+    vim.notify("Not a git repository: " .. cwd, vim.log.levels.WARN)
+    return
+  end
+  vim.cmd("LazyGit")
+end, { desc = "Open lazygit" })
 
 -- Lazydocker keymap. 
 keymap.set("n", "<leader>lc", function()
