@@ -723,3 +723,6 @@ resumable
 tmux
 launchd
 monospace
+wasm
+CNAME
+upstreams
